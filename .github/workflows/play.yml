@@ -2,6 +2,7 @@ name: Android avec services Google
 on:
   push:
     branches: [main]
+    paths: ["assets/**", "play/**", "res/**"]
   workflow_dispatch:
 jobs:
   test:

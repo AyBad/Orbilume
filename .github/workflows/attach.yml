@@ -1,0 +1,31 @@
+name: Joindre la variante Google de test
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        required: true
+        description: Numéro du run GoogleTest
+      tag:
+        required: true
+        description: Tag de la release
+permissions:
+  contents: write
+  actions: read
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v5
+        with:
+          run-id: ${{ inputs.run }}
+          github-token: ${{ github.token }}
+          name: GoogleTest
+          path: google
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          mv google/*.apk Orbilume-GoogleTest.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Orbilume-GoogleTest.apk
+          gh release upload "$TAG" Orbilume-GoogleTest.apk
