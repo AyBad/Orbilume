@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' version '8.10.1' }
+android {
+ namespace 'com.aybad.orbilume'
+ compileSdk 36
+ defaultConfig {
+  minSdk 26
+  targetSdk 36
+  versionCode Integer.parseInt(System.getenv('CODE') ?: '10')
+  versionName System.getenv('VERSION') ?: '0.2.0'
+  manifestPlaceholders = [adsApp:findProperty('adsApp') ?: 'ca-app-pub-3940256099942544~3347511713']
+  resValue 'string','interstitial',findProperty('interstitial') ?: 'ca-app-pub-3940256099942544/1033173712'
+  resValue 'string','rewarded',findProperty('rewarded') ?: 'ca-app-pub-3940256099942544/5224354917'
+ }
+ sourceSets.main.assets.srcDirs = ['../assets']
+ sourceSets.main.res.srcDirs = ['../res']
+}
+dependencies {
+ implementation 'com.google.android.gms:play-services-ads:24.6.0'
+ implementation 'com.android.billingclient:billing:8.0.0'
+}

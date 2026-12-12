@@ -91,14 +91,26 @@ function modal(title,msg,buttons){
 function back(){$('veil').hidden=true;draw();if(s.end)result()}
 function help(){modal('À toi de jouer','Touche deux nombres égaux voisins, sans diagonale. Le second double et le premier est remplacé par un 2 ou un 4.<br><br>Les trois cases dorées avancent dans le sens horaire à chaque fusion. Choisis bien le sens de ta fusion !<br><br>Réussis cinq étapes pour terminer un chapitre. Une vie revient toutes les cinq minutes.',[['Jouer',back]])}
 function mix(){if(!s.m)return shop();s.m--;sel=-1;for(let i=15;i;i--){let j=Math.floor(Math.random()*(i+1));[s.a[i],s.a[j]]=[s.a[j],s.a[i]]}playable();draw()}
+const store=window.Store
+function premium(){return store?store.premium():s.free}
 function shop(){
  function buy(cost,action){if(s.c<cost)return null;return ()=>{s.c-=cost;action();draw();shop()}}
  modal('Boutique','Solde · ✦ '+s.c+'<br>Gagne des étoiles en terminant les étapes.',[
  ['3 brassages · ✦ 30',buy(30,()=>s.m+=3)],['1 vie · ✦ 20',s.h<3?buy(20,()=>s.h++):null],
- [s.free?'Sans pub activé':'Sans pub · ✦ 150',s.free?null:buy(150,()=>s.free=true)],['Retour',back]])
+ store?[premium()?'Sans pub activé':'Sans pub · Voir sur Google Play',premium()?null:()=>store.buy()]:[s.free?'Sans pub activé':'Sans pub · ✦ 150',s.free?null:buy(150,()=>s.free=true)],['Retour',back]])
 }
 function ad(reward,next){
- if(s.free)return next()
+ if(premium())return next()
+ if(store){
+  modal('Publicité','Chargement…',[])
+  window.finishAd=ok=>{
+   window.finishAd=()=>{}
+   if(ok||!reward)next()
+   else modal('Vie non récupérée','Vidéo indisponible ou interrompue.',[['Retour',back]])
+  }
+  store.show(reward)
+  return
+ }
  let b
  modal('Publicité simulée',reward?'Termine cette démo pour récupérer une vie et 5 coups.':'Pause après quatre parties. Aucune annonce commerciale.',[['Patiente…',null]])
  b=$('box').lastChild
@@ -109,9 +121,10 @@ function result(){
  function next(){if(win)s.n++;start();back()}
  function proceed(){if(s.g%4===0)ad(false,next);else next()}
  if(!s.h)return modal('Plus de vies','Une vie toutes les 5 minutes. Prochaine dans '+Math.max(0,Math.ceil((s.t-Date.now())/60000))+' min.',[
- [s.free?'Continuer gratuitement':'▶ Pub démo · +1 vie et 5 coups',()=>ad(true,()=>{s.h++;s.left=5;s.end='';back()})],['Boutique',shop],['Actualiser',back]])
+ [premium()?'Continuer gratuitement':store?'▶ Vidéo · +1 vie et 5 coups':'▶ Pub démo · +1 vie et 5 coups',()=>ad(true,()=>{s.h++;s.left=5;s.end='';back()})],['Boutique',shop],['Actualiser',back]])
  modal(win?final?'Chapitre terminé !':'Étape réussie !':'À un astre près…',win?'Récompense · ✦ '+(final?60:20):'Objectif manqué · −1 vie',[[win?final?'Chapitre suivant':'Étape suivante':'Réessayer',proceed]])
 }
+if(store)store.ready()
 if(!s.a)start()
 back()
 </script></html>
