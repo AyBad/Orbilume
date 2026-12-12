@@ -1,0 +1,117 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbilume</title>
+<style>
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;color:#faf8ff;text-align:center;background:radial-gradient(ellipse at 85% 30%,#402071,transparent 52%),radial-gradient(ellipse at 0% 80%,#123557,transparent 45%),#0c0b22;font:600 15px system-ui}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(#ffffff70 1px,transparent 1.4px) 0 0/71px 83px,radial-gradient(#ffffff35 1px,transparent 1.5px) 0 0/39px 59px;pointer-events:none}
+main{width:min(93vw,54vh,470px);margin:auto;min-height:100vh;display:flex;flex-direction:column;justify-content:space-evenly;position:relative;padding:10px 0;gap:10px}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:7px}
+button,.pill,section,article{color:inherit;background:#262345;border:1px solid #ffffff20;border-radius:17px;padding:12px;font:inherit}
+button{cursor:pointer}button:active{transform:scale(.94)}button:disabled{opacity:.5}
+header b{letter-spacing:2px;font-size:16px}i,#wallet{color:#ffd988;font-style:normal}
+.pill{padding:7px 10px;font-size:14px}#life{color:#ff879e}
+small{font-size:11px;color:#baaaff;letter-spacing:2px;text-transform:uppercase}
+h1{font-size:26px;margin:4px}section{background:linear-gradient(115deg,#35305f,#1f1b3d);text-align:left;padding:14px}
+progress{display:block;width:100%;height:7px;margin-top:11px;border:0;border-radius:5px;overflow:hidden}
+progress::-webkit-progress-bar{background:#12112b}progress::-webkit-progress-value{background:linear-gradient(90deg,#67f6db,#99abff)}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;background:#0f0d26ce;padding:10px;border:1px solid #837fd766;border-radius:25px;box-shadow:0 12px 40px #03021e70}
+#grid button{aspect-ratio:1;padding:0;position:relative;display:grid;place-items:center;background:#242144;border-radius:20%;font-size:min(6vw,3.8vh,30px);font-weight:900;color:#191331}
+#grid span{display:grid;place-items:center;width:78%;height:78%;border-radius:100%;background:radial-gradient(circle at 32% 18%,#ffffffdd,transparent 26%),linear-gradient(145deg,#fff5,transparent 55%,#28184866),var(--c);box-shadow:inset 0 -4px 1px #17124435,0 0 14px color-mix(in srgb,var(--c) 32%,transparent)}
+#grid .lit{border:2px solid #ffd47c;background:#634058;box-shadow:0 0 13px #ffc84440}
+.lit:after{content:"✦";position:absolute;top:-9px;right:-5px;color:#ffe295;font-size:21px;text-shadow:0 0 6px orange}
+#grid .sel{outline:3px solid white;transform:scale(.93)}
+#grid .ok{background:#4b527a}
+.pop span{animation:bounce .32s}@keyframes bounce{50%{transform:scale(1.25)}}
+p,#hint{color:#cdcbe8;line-height:1.55;font-size:14px}footer button{flex:1;padding:13px 4px;font-size:14px}
+.primary{background:linear-gradient(120deg,#a8ffdb,#70d9ff);color:#132442;font-weight:800}
+#veil{position:fixed;inset:0;display:grid;place-items:center;background:#09081dd9;overflow:auto;z-index:3}
+#veil[hidden]{display:none}article{width:min(90vw,370px);padding:24px;box-shadow:0 12px 60px #08051c;border-radius:26px}
+article button{width:100%;margin-top:8px;background:#393459}h2{margin:10px 0}
+</style>
+<main><header><b><i>✦</i> ORBILUME</b><div class="pill" id="life"></div><button class="pill" id="wallet" onclick="shop()"></button></header>
+<div><small id="chapter"></small><h1 id="name"></h1></div>
+<section><div class="row"><div id="mission"></div><i id="moves"></i></div><progress id="bar"></progress></section>
+<div id="grid"></div><div id="hint"></div>
+<footer><button onclick="help()">? Règles</button><button onclick="mix()" id="mix"></button><button class="primary" onclick="shop()">Boutique</button></footer></main>
+<div id="veil" hidden><article id="box"></article></div>
+<script>
+const $=id=>document.getElementById(id), ring=[0,1,2,3,7,11,15,14,13,12,8,4]
+let s=JSON.parse(localStorage.orbit||'null')||{n:0,h:3,c:40,m:2,g:0,t:0},sel=-1
+function rand(){return Math.random()<.66?2:4}
+function start(){
+ let k=s.n%5
+ Object.assign(s,{a:Array.from({length:16},rand),r:s.n%12,left:16+k,score:0,goal:5+k*2+Math.min(5,Math.floor(s.n/5)),end:''})
+ if(!s.n)s.a=[2,2,4,8,4,8,8,2,2,4,2,4,8,2,4,4]
+ sel=-1; playable()
+}
+function adjacent(i,j){return Math.abs(i%4-j%4)+Math.abs((i>>2)-(j>>2))===1}
+function playable(){
+ if(!s.a.some((v,i)=>s.a.some((u,j)=>v===u&&adjacent(i,j)))){s.a[0]=s.a[1]=2}
+}
+function lit(i){return [0,4,8].some(d=>ring[(s.r+d)%12]===i)}
+function save(){localStorage.orbit=JSON.stringify(s)}
+function regen(){
+ while(s.h<3&&s.t&&Date.now()>=s.t){s.h++;s.t+=300000}
+ if(s.h===3)s.t=0
+}
+function draw(pop=-1){
+ regen();save()
+ $('life').textContent='♥ '+s.h+'/3'
+ $('wallet').textContent='✦ '+s.c
+ $('chapter').textContent='Chapitre '+(1+Math.floor(s.n/5))+'  •  Étape '+(s.n%5+1)+'/5'
+ $('name').textContent=['Baie de Lyre','Brumes d’Io','Jardin solaire','Arc de Vénus','Mer boréale'][Math.floor(s.n/5)%5]
+ $('mission').textContent=['Lumière','Fusions ≥ 8','Éclats dorés'][s.n%3]+'   '+s.score+' / '+s.goal
+ $('moves').textContent=s.left+' coups'
+ $('bar').max=s.goal;$('bar').value=s.score
+ $('mix').textContent='⟳ Brasser · '+s.m
+ $('hint').innerHTML=['Chaque fusion vaut 1. Sur une case <i>✦</i>, elle vaut 3.','Crée des 8 ou plus. Sur une case <i>✦</i>, gagne 3 points.','Arrive sur <i>✦</i> pour gagner 3 points, ou crée un 8 pour 1 point.'][s.n%3]+'<br>'+(sel<0?'Touche deux astres identiques côte à côte.':'Choisis la case d’arrivée en surbrillance.')
+ $('grid').innerHTML=s.a.map((v,i)=>{
+ let color=['#61efdc','#80baff','#c39aff','#ff98b7','#ffd786','#ff986b'][Math.min(5,Math.log2(v)-1)]
+ return '<button class="'+[lit(i)?'lit':'',sel===i?'sel':'',sel>=0&&adjacent(sel,i)&&s.a[sel]===v?'ok':'',pop===i?'pop':''].join(' ')+'" onclick="tap('+i+')"><span style="--c:'+color+'">'+v+'</span></button>'
+ }).join('')
+}
+function tap(i){
+ if(s.end||!s.h)return
+ if(sel<0||!adjacent(sel,i)||s.a[sel]!==s.a[i]){sel=sel===i?-1:i;draw();return}
+ s.a[i]*=2;s.a[sel]=rand();sel=-1
+ let big=s.a[i]>=8
+ s.score+=s.n%3===1&&!big?0:lit(i)?3:big||s.n%3===0?1:0
+ s.r=(s.r+1)%12;s.left--;playable()
+ if(s.score>=s.goal||!s.left){
+ s.end=s.score>=s.goal?'win':'loss';s.g++
+ if(s.end==='win')s.c+=s.n%5===4?60:20
+ else{if(s.h===3)s.t=Date.now()+300000;s.h--}
+ }
+ draw(i);if(s.end)result()
+}
+function modal(title,msg,buttons){
+ $('veil').hidden=false;$('box').innerHTML='<small>✦ Orbilume ✦</small><h2>'+title+'</h2><p>'+msg+'</p>'
+ buttons.forEach(([label,action],i)=>{let b=document.createElement('button');b.textContent=label;b.className=i?'':'primary';b.disabled=!action;b.onclick=action;$('box').append(b)})
+}
+function back(){$('veil').hidden=true;draw();if(s.end)result()}
+function help(){modal('À toi de jouer','Touche deux nombres égaux voisins, sans diagonale. Le second double et le premier est remplacé par un 2 ou un 4.<br><br>Les trois cases dorées avancent dans le sens horaire à chaque fusion. Choisis bien le sens de ta fusion !<br><br>Réussis cinq étapes pour terminer un chapitre. Une vie revient toutes les cinq minutes.',[['Jouer',back]])}
+function mix(){if(!s.m)return shop();s.m--;sel=-1;for(let i=15;i;i--){let j=Math.floor(Math.random()*(i+1));[s.a[i],s.a[j]]=[s.a[j],s.a[i]]}playable();draw()}
+function shop(){
+ function buy(cost,action){if(s.c<cost)return null;return ()=>{s.c-=cost;action();draw();shop()}}
+ modal('Boutique','Solde · ✦ '+s.c+'<br>Gagne des étoiles en terminant les étapes.',[
+ ['3 brassages · ✦ 30',buy(30,()=>s.m+=3)],['1 vie · ✦ 20',s.h<3?buy(20,()=>s.h++):null],
+ [s.free?'Sans pub activé':'Sans pub · ✦ 150',s.free?null:buy(150,()=>s.free=true)],['Retour',back]])
+}
+function ad(reward,next){
+ if(s.free)return next()
+ let b
+ modal('Publicité simulée',reward?'Termine cette démo pour récupérer une vie et 5 coups.':'Pause après quatre parties. Aucune annonce commerciale.',[['Patiente…',null]])
+ b=$('box').lastChild
+ setTimeout(()=>{b.disabled=false;b.textContent=reward?'Récupérer la vie':'Continuer';b.onclick=next},3000)
+}
+function result(){
+ const win=s.end==='win',final=s.n%5===4
+ function next(){if(win)s.n++;start();back()}
+ function proceed(){if(s.g%4===0)ad(false,next);else next()}
+ if(!s.h)return modal('Plus de vies','Une vie toutes les 5 minutes. Prochaine dans '+Math.max(0,Math.ceil((s.t-Date.now())/60000))+' min.',[
+ [s.free?'Continuer gratuitement':'▶ Pub démo · +1 vie et 5 coups',()=>ad(true,()=>{s.h++;s.left=5;s.end='';back()})],['Boutique',shop],['Actualiser',back]])
+ modal(win?final?'Chapitre terminé !':'Étape réussie !':'À un astre près…',win?'Récompense · ✦ '+(final?60:20):'Objectif manqué · −1 vie',[[win?final?'Chapitre suivant':'Étape suivante':'Réessayer',proceed]])
+}
+if(!s.a)start()
+back()
+</script></html>
